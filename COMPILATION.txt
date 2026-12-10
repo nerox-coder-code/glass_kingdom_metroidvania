@@ -1,0 +1,30 @@
+L'ABIME DE VERRE - compilation Android depuis un téléphone
+==========================================================
+
+Ce projet contient une configuration Buildozer et un workflow GitHub Actions.
+L'APK n'est PAS inclus : GitHub doit effectuer la compilation dans le cloud.
+
+Depuis le téléphone Android :
+1. Extraire ce ZIP dans un dossier.
+2. Créer/connecter un compte sur https://github.com si nécessaire.
+3. Dans GitHub, créer un nouveau dépôt (repository) vide.
+4. Ajouter tous les fichiers et dossiers de ce projet au dépôt, en conservant
+   notamment le dossier caché .github/workflows/android.yml.
+5. Ouvrir l'onglet Actions du dépôt et autoriser les workflows si GitHub le demande.
+6. Le workflow "Construire APK Android" démarre après l'ajout sur la branche main.
+   Sinon, ouvrir ce workflow puis choisir "Run workflow".
+7. Attendre la fin du travail. Ouvrir le résultat de la compilation (run),
+   descendre à Artifacts et télécharger "abime-de-verre-apk".
+8. Extraire l'archive téléchargée, puis ouvrir le fichier APK sur le téléphone.
+   Android peut demander d'autoriser l'installation depuis le navigateur ou
+   l'application Fichiers. N'autoriser que l'APK que tu viens de compiler.
+
+Réglages : Android ARM64 (arm64-v8a), paysage, plein écran, Pygame/SDL2.
+
+Important :
+- La compilation dans le cloud nécessite une connexion Internet et un compte GitHub.
+- Le premier build peut prendre plusieurs minutes.
+- La réussite de la compilation ne garantit pas que tous les contrôles ou
+  sauvegardes fonctionnent parfaitement sur l'appareil : il faudra tester le jeu.
+- Les sauvegardes doivent être vérifiées sur Android ; le code original enregistre
+  actuellement le JSON à côté du script, emplacement qui peut être non inscriptible.
