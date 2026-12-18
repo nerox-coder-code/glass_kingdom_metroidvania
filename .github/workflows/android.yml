@@ -22,8 +22,8 @@ jobs:
 
       - name: Installer Buildozer
         run: |
-          python3 -m pip install --break-system-packages --upgrade pip setuptools wheel
-          python3 -m pip install --break-system-packages buildozer
+          python3 -m pip install --user --upgrade pip setuptools wheel
+          python3 -m pip install --user buildozer
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Compiler l'APK
