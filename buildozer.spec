@@ -17,6 +17,7 @@ android.ndk = 25b
 android.build_tools_version = 35.0.0
 android.permissions =
 android.accept_sdk_license = True
+android.sdk_path = /usr/local/lib/android/sdk
 
 p4a.bootstrap = sdl2
 p4a.local_recipes = ./p4a-recipes
