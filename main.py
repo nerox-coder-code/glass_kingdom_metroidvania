@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""L'Abîme de Verre — mini metroidvania original en Python/Pygame.
 
-Contrôles clavier et commandes tactiles intégrées. Aucun asset externe requis.
-"""
 from __future__ import annotations
 
 import json
