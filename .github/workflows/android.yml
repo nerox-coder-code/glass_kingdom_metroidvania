@@ -23,7 +23,7 @@ jobs:
       - name: Installer Buildozer
         run: |
           python3 -m pip install --user --upgrade pip setuptools wheel
-          python3 -m pip install --user buildozer
+          python3 -m pip install --user buildozer "cython==0.29.36"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Compiler l'APK
