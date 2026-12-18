@@ -5,7 +5,7 @@ package.domain = fr.jeu
 source.dir = .
 source.include_exts = py,json,txt
 version = 1.0.0
-requirements = python3,pygame==2.5.2
+requirements = python3,cython==0.29.36,pygame==2.5.2
 orientation = landscape
 fullscreen = 1
 
