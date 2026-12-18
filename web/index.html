@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d1a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%235fe7e8' d='M16 1 29 16 16 31 3 16z'/%3E%3Cpath fill='%230a0d1a' d='m16 7 8 9-8 9-8-9z'/%3E%3C/svg%3E">
+  <title>L'Abîme de Verre — navigateur</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">UN JEU D'EXPLORATION</p>
+      <h1>L'Abîme <span>de Verre</span></h1>
+      <p class="subtitle">Explore les profondeurs. Retrouve les pouvoirs perdus.</p>
+    </header>
+    <canvas id="game" width="960" height="540" aria-label="Jeu L'Abîme de Verre"></canvas>
+    <section class="controls" aria-label="Commandes">
+      <span><kbd>Q</kbd><kbd>D</kbd> / flèches · bouger</span>
+      <span><kbd>Espace</kbd> · sauter</span>
+      <span><kbd>J</kbd> · attaquer</span>
+      <span><kbd>Maj</kbd> / <kbd>X</kbd> · dash</span>
+      <span><kbd>F</kbd> · magie</span>
+      <span><kbd>E</kbd> · interagir</span>
+      <span><kbd>M</kbd> · carte</span>
+      <span><kbd>I</kbd> · carnet</span>
+      <span><kbd>Échap</kbd> · pause</span>
+    </section>
+    <p class="help">Clique dans le jeu ou appuie sur <kbd>Entrée</kbd> pour commencer. Sauvegarde automatique dans ce navigateur.</p>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

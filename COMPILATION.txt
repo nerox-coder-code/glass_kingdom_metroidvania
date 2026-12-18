@@ -31,6 +31,13 @@ Jouer sur ordinateur
    Échap : pause, M : carte, I : inventaire, F11 : plein écran.
    Les boutons tactiles peuvent être affichés ou masqués avec H.
 
+Jouer dans un navigateur (sans Pygame)
+======================================
+1. Depuis le dossier du projet, lancer : python -m http.server 8000 --directory web
+2. Ouvrir http://localhost:8000 dans un navigateur.
+   Aucun module ni installation Pygame n'est nécessaire.
+3. La progression est sauvegardée dans le stockage local du navigateur.
+
 Important :
 - La compilation dans le cloud nécessite une connexion Internet et un compte GitHub.
 - Le premier build peut prendre plusieurs minutes.

@@ -1,0 +1,82 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #070a13;
+  color: #ecf4ff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(52, 94, 132, .2), transparent 55%),
+    #070a13;
+}
+
+main {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 28px 24px 24px;
+}
+
+header { text-align: center; margin-bottom: 20px; }
+.eyebrow {
+  color: #69dfe2;
+  letter-spacing: .24em;
+  font-size: .72rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: .035em;
+}
+h1 span { color: #70dce3; }
+.subtitle { margin: 8px 0 0; color: #9cacc4; }
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(126, 201, 224, .32);
+  border-radius: 12px;
+  background: #090d1a;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .45), 0 0 38px rgba(39, 130, 165, .1);
+  outline: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px 18px;
+  padding: 17px 4px 5px;
+  color: #bdc9dc;
+  font-size: .82rem;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.65em;
+  margin: 0 2px;
+  padding: 2px 5px;
+  border: 1px solid #39475e;
+  border-radius: 4px;
+  background: #151d2d;
+  color: #e7f2ff;
+  font: inherit;
+  font-size: .9em;
+  text-align: center;
+}
+.help { text-align: center; color: #7888a1; font-size: .8rem; margin: 12px 0 0; }
+
+@media (max-width: 600px) {
+  main { padding: 20px 10px; }
+  header { margin-bottom: 14px; }
+  .controls { gap: 8px 10px; font-size: .72rem; }
+}
