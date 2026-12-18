@@ -15,6 +15,7 @@ android.minapi = 23
 android.api = 35
 android.ndk = 28b
 android.permissions =
+android.accept_sdk_license = True
 
 p4a.bootstrap = sdl2
 p4a.local_recipes = ./p4a-recipes

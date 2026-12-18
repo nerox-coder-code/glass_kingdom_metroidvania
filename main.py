@@ -21,7 +21,11 @@ pygame.display.set_caption("L'Abîme de Verre")
 
 W, H = 960, 540
 FPS = 60
-SAVE_PATH = Path(__file__).with_name("sauvegarde_abime.json")
+try:
+    from android.storage import app_storage_path
+    SAVE_PATH = Path(app_storage_path()) / "sauvegarde_abime.json"
+except (ImportError, ModuleNotFoundError):
+    SAVE_PATH = Path(__file__).with_name("sauvegarde_abime.json")
 
 C = {
     "ink": (10, 13, 26),
@@ -150,7 +154,7 @@ for _region, (_region_name, _theme, _accent) in enumerate(REGIONS):
         if _row % 2 == 0:
             _col = 7 - _col
         _left = _extra_ids[_idx - 1] if _idx else "sanctuaire"
-        _right = _extra_ids[_idx + 1] if _idx < 47 else "sanctuaire"
+        _right = f"profondeurs_{_idx + 1:02d}" if _idx < 47 else "sanctuaire"
         _doors = {"W": (_left, None), "E": (_right, None)}
         if _idx in (7, 15, 23, 31, 39):
             _doors["E"] = (_right, ("DASH", "DOUBLE", "BOLT", "DOUBLE", "BOLT")[(7,15,23,31,39).index(_idx)])
