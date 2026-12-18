@@ -27,7 +27,11 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Compiler l'APK
-        run: buildozer -v android debug
+        run: |
+          export ANDROIDSDK="$ANDROID_HOME"
+          export ANDROIDNDK="$ANDROID_NDK_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0" "platforms;android-35" >/dev/null
+          buildozer -v android debug
 
       - name: Publier l'APK
         uses: actions/upload-artifact@v4
