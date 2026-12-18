@@ -1,5 +1,5 @@
 [app]
-title = L'Abime de Verre
+title = Abime de Verre
 package.name = abimedeverre
 package.domain = fr.jeu
 source.dir = .
