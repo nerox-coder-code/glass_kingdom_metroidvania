@@ -20,7 +20,7 @@ android.accept_sdk_license = True
 android.sdk_path = /usr/local/lib/android/sdk
 
 p4a.bootstrap = sdl2
-p4a.branch = 2024.01.21
+p4a.branch = v2024.01.21
 p4a.local_recipes = ./p4a-recipes
 
 [buildozer]
