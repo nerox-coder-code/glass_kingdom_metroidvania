@@ -31,6 +31,8 @@ jobs:
           export ANDROIDSDK="$ANDROID_HOME"
           export ANDROIDNDK="$ANDROID_NDK_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0" "platforms;android-35" >/dev/null
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
           buildozer -v android debug
 
       - name: Publier l'APK
