@@ -21,6 +21,16 @@ Depuis le téléphone Android :
 
 Réglages : Android ARM64 (arm64-v8a), paysage, plein écran, Pygame/SDL2.
 
+Jouer sur ordinateur
+====================
+1. Installer Python 3 et Pygame : python -m pip install pygame
+2. Depuis le dossier du projet, lancer : python main.py
+   (Sur certains systèmes, utiliser python3 au lieu de python.)
+3. Commandes : Q/D ou flèches pour bouger, Espace pour sauter, J pour attaquer,
+   Maj ou X pour dasher, F pour lancer un sort, E pour interagir.
+   Échap : pause, M : carte, I : inventaire, F11 : plein écran.
+   Les boutons tactiles peuvent être affichés ou masqués avec H.
+
 Important :
 - La compilation dans le cloud nécessite une connexion Internet et un compte GitHub.
 - Le premier build peut prendre plusieurs minutes.

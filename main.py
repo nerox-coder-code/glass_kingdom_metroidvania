@@ -23,8 +23,10 @@ W, H = 960, 540
 FPS = 60
 try:
     from android.storage import app_storage_path
+    IS_ANDROID = True
     SAVE_PATH = Path(app_storage_path()) / "sauvegarde_abime.json"
 except (ImportError, ModuleNotFoundError):
+    IS_ANDROID = False
     SAVE_PATH = Path(__file__).with_name("sauvegarde_abime.json")
 
 C = {
@@ -786,11 +788,14 @@ TOUCH_BUTTONS = {
 # -----------------------------------------------------------------------------
 class Game:
     def __init__(self):
-        info = pygame.display.Info()
-        dw = max(800, min(1280, info.current_w or W))
-        dh = max(450, min(900, info.current_h or H))
         try:
-            self.screen = pygame.display.set_mode((dw, dh), pygame.RESIZABLE)
+            if IS_ANDROID:
+                info = pygame.display.Info()
+                dw = max(800, min(1280, info.current_w or W))
+                dh = max(450, min(900, info.current_h or H))
+                self.screen = pygame.display.set_mode((dw, dh), pygame.RESIZABLE)
+            else:
+                self.screen = pygame.display.set_mode((W, H), pygame.RESIZABLE)
         except pygame.error:
             self.screen = pygame.display.set_mode((W, H))
         self.canvas = pygame.Surface((W, H)).convert()
@@ -823,7 +828,7 @@ class Game:
         self.toast_text = ""
         self.toast_time = 0
         self.lock_message_cd = 0
-        self.show_touch = True
+        self.show_touch = IS_ANDROID
         self.show_map = False
         self.show_inventory = False
         self.hold_mouse = False
@@ -1471,7 +1476,7 @@ class Game:
         new_rect = pygame.Rect(335, 410, 290, 42)
         draw_panel(surf, new_rect, (16, 36, 56, 235), (98, 216, 226, 180), 11)
         text(surf, "CONTINUER" if self.has_save else "NOUVELLE PARTIE", new_rect.center, 17, C["white"], True, True)
-        text(surf, "Entrée / toucher pour jouer", (W // 2, 478), 13, C["muted"], False, True)
+        text(surf, "Entrée / clic pour jouer", (W // 2, 478), 13, C["muted"], False, True)
         text(surf, "ZQSD / flèches · Espace : saut · J : attaque · Maj : dash · F : magie · E : parler",
              (W // 2, 515), 11, (164, 181, 202), False, True)
         self.buttons_menu = [(new_rect, "start")]
