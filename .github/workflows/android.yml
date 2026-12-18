@@ -28,6 +28,8 @@ jobs:
 
       - name: Compiler l'APK
         run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
           export ANDROIDSDK="$ANDROID_HOME"
           export ANDROIDNDK="$ANDROID_NDK_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0" "platforms;android-35" >/dev/null
