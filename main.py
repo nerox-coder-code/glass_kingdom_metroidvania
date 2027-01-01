@@ -16,9 +16,6 @@ import pygame
 # -----------------------------------------------------------------------------
 # Configuration
 # -----------------------------------------------------------------------------
-pygame.init()
-pygame.display.set_caption("L'Abîme de Verre")
-
 W, H = 960, 540
 FPS = 60
 try:
@@ -788,12 +785,12 @@ TOUCH_BUTTONS = {
 # -----------------------------------------------------------------------------
 class Game:
     def __init__(self):
+        pygame.display.init()
+        pygame.font.init()
+        pygame.display.set_caption("L'Abîme de Verre")
         try:
             if IS_ANDROID:
-                info = pygame.display.Info()
-                dw = max(800, min(1280, info.current_w or W))
-                dh = max(450, min(900, info.current_h or H))
-                self.screen = pygame.display.set_mode((dw, dh), pygame.RESIZABLE)
+                self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
             else:
                 self.screen = pygame.display.set_mode((W, H), pygame.RESIZABLE)
         except pygame.error:
@@ -1637,9 +1634,14 @@ def main():
     try:
         Game().run()
     except KeyboardInterrupt:
+        return 0
+    except Exception as error:
+        print(f"Impossible de démarrer L'Abîme de Verre : {error}", file=sys.stderr)
+        raise
+    finally:
         pygame.quit()
-        sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
