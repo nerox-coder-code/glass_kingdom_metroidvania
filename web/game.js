@@ -122,7 +122,7 @@
     x: 170, y: 458, w: 28, h: 42, vx: 0, vy: 0, facing: 1,
     health: 5, maxHealth: 5, mana: 3, maxMana: 3, grounded: false,
     invulnerable: 0, dashTime: 0, dashCooldown: 0, attackCooldown: 0,
-    attackTime: 0, jumps: 0,
+    attackTime: 0, attackHits: new Set(), jumps: 0,
   };
   let roomId = "sanctuaire";
   let state = "menu";
@@ -131,7 +131,7 @@
   let toast = "";
   let toastTimer = 0;
   let bossHp = 24;
-  let bossTimer = 0;
+  const boss = { x: 690, y: 418, shot: 1.1, charge: 3.2, charging: 0, direction: -1, flash: 0 };
   let bossDefeated = false;
   let roomEnemies = [];
   let projectiles = [];
@@ -179,8 +179,8 @@
       roomId = data.roomId;
       player.x = Number.isFinite(data.x) ? data.x : 170;
       player.y = Number.isFinite(data.y) ? data.y : 458;
-      player.health = Math.max(1, Math.min(8, data.health || 5));
       player.maxHealth = Math.max(5, Math.min(8, data.maxHealth || 5));
+      player.health = Math.max(1, Math.min(player.maxHealth, data.health || 5));
       player.mana = Math.max(0, Math.min(4, data.mana || 0));
       player.maxMana = 3;
       abilities.clear(); (data.abilities || []).forEach((value) => abilities.add(value));
@@ -215,9 +215,14 @@
     roomId = "sanctuaire";
     player.x = 170; player.y = 458; player.vx = 0; player.vy = 0;
     player.health = player.maxHealth = 5; player.mana = player.maxMana = 3;
+    player.invulnerable = 0; player.dashTime = 0; player.dashCooldown = 0;
+    player.attackTime = 0; player.attackCooldown = 0; player.attackHits.clear();
+    player.grounded = false; player.jumps = 0;
     abilities.clear(); collected.clear(); killed.clear(); discovered.clear();
     discovered.add(roomId);
     shards = 0; relics = 0; bossDefeated = false; bossHp = 24;
+    boss.x = 690; boss.y = 418; boss.shot = 1.1; boss.charge = 3.2;
+    boss.charging = 0; boss.direction = -1; boss.flash = 0;
     loadRoom();
     state = "playing";
     save();
@@ -240,7 +245,7 @@
   }
 
   function hurt(amount) {
-    if (player.invulnerable > 0) return;
+    if (player.invulnerable > 0 || player.dashTime > 0) return;
     player.health -= amount;
     player.invulnerable = 1.1;
     player.vy = -320;
@@ -283,20 +288,54 @@
   function attack() {
     player.attackTime = .2;
     player.attackCooldown = .32;
-    const range = box(player.facing > 0 ? player.x + player.w : player.x - 54, player.y + 5, 54, player.h - 8);
-    for (const enemy of roomEnemies) {
-      if (!enemy.dead && intersects(range, box(enemy.x - 22, enemy.y - 24, 44, 48))) hitEnemy(enemy, 1);
+    player.attackHits.clear();
+  }
+
+  function damageBoss(amount) {
+    if (bossDefeated) return;
+    bossHp = Math.max(0, bossHp - amount);
+    boss.flash = .16;
+    spawnParticles(boss.x, boss.y - 20, colors.red, 8);
+    if (bossHp === 0) {
+      bossDefeated = true;
+      shards += 5;
+      say("Le Gardien du prisme est vaincu !", 4);
+      state = "victory";
+      save();
     }
-    if (room().boss && !bossDefeated && Math.abs(player.x - 690) < 100) {
-      bossHp -= 1;
-      if (bossHp <= 0) {
-        bossDefeated = true;
-        shards += 5;
-        say("Le Gardien du prisme est vaincu !", 4);
-        state = "victory";
-        save();
+  }
+
+  function updateBoss(dt) {
+    if (!room().boss || bossDefeated) return;
+    boss.flash = Math.max(0, boss.flash - dt);
+    const targetX = player.x + player.w / 2;
+    if (boss.charging > 0) {
+      boss.charging -= dt;
+      boss.x += boss.direction * 390 * dt;
+      if (boss.x < 430 || boss.x > 835) {
+        boss.x = Math.max(430, Math.min(835, boss.x));
+        boss.direction *= -1;
+        boss.charging = 0;
+      }
+    } else {
+      boss.x += Math.sin(performance.now() * .0008) * 28 * dt;
+      boss.shot -= dt;
+      boss.charge -= dt;
+      if (boss.shot <= 0) {
+        const dx = targetX - boss.x;
+        const dy = player.y + player.h / 2 - (boss.y - 24);
+        const length = Math.max(1, Math.hypot(dx, dy));
+        projectiles.push({ x: boss.x, y: boss.y - 25, vx: dx / length * 285, vy: dy / length * 285, friendly: false, life: 4 });
+        boss.shot = 1.45;
+      }
+      if (boss.charge <= 0) {
+        boss.direction = targetX > boss.x ? 1 : -1;
+        boss.charging = .62;
+        boss.charge = 3.7;
+        say("Le Gardien prépare une charge !", 1.2);
       }
     }
+    if (intersects(box(player.x, player.y, player.w, player.h), box(boss.x - 48, boss.y - 62, 96, 124))) hurt(1);
   }
 
   function hitEnemy(enemy, damage) {
@@ -413,6 +452,21 @@
       }
       if (intersects(box(player.x, player.y, player.w, player.h), box(enemy.x - 18, enemy.y - 18, 36, 36))) hurt(1);
     }
+    updateBoss(dt);
+    if (player.attackTime > 0) {
+      const range = box(player.facing > 0 ? player.x + player.w - 2 : player.x - 52, player.y + 3, 54, player.h - 6);
+      for (const enemy of roomEnemies) {
+        if (!enemy.dead && !player.attackHits.has(enemy.id) && intersects(range, box(enemy.x - 22, enemy.y - 24, 44, 48))) {
+          player.attackHits.add(enemy.id);
+          hitEnemy(enemy, 1);
+        }
+      }
+      if (room().boss && !bossDefeated && !player.attackHits.has("boss")
+        && intersects(range, box(boss.x - 48, boss.y - 62, 96, 124))) {
+        player.attackHits.add("boss");
+        damageBoss(1);
+      }
+    }
     for (const pickup of roomPickups) pickup.phase += dt;
     for (const pickup of [...roomPickups]) {
       if (!intersects(box(player.x, player.y, player.w, player.h), box(pickup.x - 16, pickup.y - 18, 32, 36))) continue;
@@ -436,9 +490,8 @@
       if (!remove && projectile.friendly) {
         const enemy = roomEnemies.find((e) => !e.dead && intersects(pbox, box(e.x - 20, e.y - 20, 40, 40)));
         if (enemy) { hitEnemy(enemy, 2); remove = true; }
-        if (!remove && room().boss && !bossDefeated && intersects(pbox, box(642, 356, 96, 124))) {
-          bossHp -= 2; remove = true;
-          if (bossHp <= 0) { bossDefeated = true; shards += 5; state = "victory"; say("Le Gardien du prisme est vaincu !", 4); save(); }
+        if (!remove && room().boss && !bossDefeated && intersects(pbox, box(boss.x - 48, boss.y - 62, 96, 124))) {
+          damageBoss(2); remove = true;
         }
       } else if (!remove && intersects(pbox, box(player.x, player.y, player.w, player.h))) { hurt(1); remove = true; }
       if (remove) projectiles.splice(projectiles.indexOf(projectile), 1);
@@ -449,13 +502,6 @@
     }
     particles = particles.filter((particle) => particle.life > 0);
 
-    if (room().boss && !bossDefeated) {
-      bossTimer += dt;
-      if (bossTimer > 2.5) {
-        projectiles.push({ x: 690, y: 395, vx: Math.sign(player.x - 690) * 220, vy: -100, friendly: false, life: 3 });
-        bossTimer = 0;
-      }
-    }
     if (pressed.has("Escape")) state = "pause";
     else if (pressed.has("KeyM")) state = "map";
     else if (pressed.has("KeyI")) state = "inventory";
@@ -494,6 +540,18 @@
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, W, H);
     glow(220, 170, 180, theme[2], .09);
     glow(760, 340, 220, theme[2], .08);
+    for (let i = 0; i < 12; i += 1) {
+      const x = ((i * 97 + 23) % W);
+      const base = 438 + Math.sin(i * 2.1) * 24;
+      const height = 55 + ((i * 43) % 120);
+      ctx.fillStyle = i % 2 ? "rgba(35, 91, 116, .16)" : "rgba(87, 78, 134, .13)";
+      ctx.beginPath();
+      ctx.moveTo(x - 24, base); ctx.lineTo(x - 5, base - height * .7);
+      ctx.lineTo(x + 2, base - height); ctx.lineTo(x + 14, base - height * .35);
+      ctx.lineTo(x + 31, base); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(170, 231, 244, .15)";
+      ctx.beginPath(); ctx.moveTo(x + 2, base - height + 8); ctx.lineTo(x + 7, base - 4); ctx.stroke();
+    }
     for (let i = 0; i < 55; i += 1) {
       const x = (i * 193 + 61) % W;
       const y = (i * 97 + 31) % 445;
@@ -599,9 +657,9 @@
   }
 
   function drawBoss() {
-    const x = 690, y = 418;
+    const { x, y } = boss;
     glow(x, y - 22, 74, "#ad5185", .35);
-    ctx.fillStyle = "#ad5185";
+    ctx.fillStyle = boss.flash > 0 ? colors.white : "#ad5185";
     ctx.beginPath(); ctx.ellipse(x, y, 42, 58, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(x - 30, y - 20); ctx.lineTo(x - 56, y - 65); ctx.lineTo(x - 8, y - 38); ctx.lineTo(x, y - 82); ctx.lineTo(x + 12, y - 38); ctx.lineTo(x + 56, y - 65); ctx.lineTo(x + 30, y - 20); ctx.fill();
     ctx.fillStyle = "#ffd1df"; ctx.beginPath(); ctx.arc(x, y - 15, 16, 0, Math.PI * 2); ctx.fill();
@@ -612,12 +670,30 @@
     const x = player.x, y = player.y;
     if (player.invulnerable > 0 && Math.floor(player.invulnerable * 12) % 2) return;
     glow(x + player.w / 2, y + player.h / 2, 32, colors.cyan, .2);
-    roundRect(x + 2, y + 10, player.w - 4, player.h - 10, 8, "#293f64", "#80d9e8");
-    ctx.fillStyle = "#efd6bc"; ctx.beginPath(); ctx.arc(x + player.w / 2, y + 9, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#142139"; ctx.fillRect(x + (player.facing > 0 ? 17 : 7), y + 7, 3, 3);
-    ctx.fillStyle = "#66cbd8"; ctx.fillRect(x + 4, y + 34, 8, 8); ctx.fillRect(x + 16, y + 34, 8, 8);
+    const bob = player.grounded ? Math.sin(performance.now() * .012) * (Math.abs(player.vx) > 10 ? 2 : .6) : 0;
+    ctx.fillStyle = "rgba(4, 9, 22, .45)";
+    ctx.beginPath(); ctx.ellipse(x + player.w / 2, y + player.h + 1, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1a2a48";
+    ctx.beginPath(); ctx.moveTo(x + 6, y + 18 + bob); ctx.lineTo(x - 1, y + 39 + bob);
+    ctx.lineTo(x + 8, y + 36 + bob); ctx.lineTo(x + 14, y + 42 + bob);
+    ctx.lineTo(x + 24, y + 38 + bob); ctx.lineTo(x + 22, y + 17 + bob); ctx.closePath(); ctx.fill();
+    roundRect(x + 5, y + 13 + bob, player.w - 10, player.h - 16, 7, "#344b72", "#80d9e8");
+    ctx.fillStyle = "#efd6bc"; ctx.beginPath(); ctx.arc(x + player.w / 2, y + 10 + bob, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#263653";
+    ctx.beginPath(); ctx.moveTo(x + 5, y + 10 + bob); ctx.lineTo(x + 10, y + 1 + bob);
+    ctx.lineTo(x + 19, y + 3 + bob); ctx.lineTo(x + 24, y + 11 + bob); ctx.lineTo(x + 18, y + 8 + bob);
+    ctx.lineTo(x + 10, y + 8 + bob); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#142139"; ctx.fillRect(x + (player.facing > 0 ? 17 : 8), y + 8 + bob, 3, 3);
+    ctx.fillStyle = "#66cbd8";
+    ctx.fillRect(x + 5, y + 34 + bob, 8, 7); ctx.fillRect(x + 16, y + 34 + bob, 8, 7);
+    ctx.fillStyle = "#182740";
+    ctx.fillRect(x + 4, y + 40 + bob, 10, 3); ctx.fillRect(x + 15, y + 40 + bob, 10, 3);
     if (player.attackTime > 0) {
-      ctx.strokeStyle = "rgba(160, 246, 255, .9)"; ctx.lineWidth = 5;
+      ctx.strokeStyle = "rgba(160, 246, 255, .28)"; ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.arc(x + player.w / 2 + player.facing * 24, y + 21, 28, player.facing > 0 ? -1 : 2, player.facing > 0 ? 1 : 4);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(220, 255, 255, .95)"; ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(x + player.w / 2 + player.facing * 24, y + 21, 28, player.facing > 0 ? -1 : 2, player.facing > 0 ? 1 : 4);
       ctx.stroke();
